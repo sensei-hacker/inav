@@ -5965,7 +5965,7 @@ static void osdRefresh(timeUs_t currentTimeUs)
 
             // Process Save Settings messages
             static bool saveSettingsToggle = false;
-            if (US2MS(currentTimeUs) < notify_settings_saved) {
+            if (millis() < notify_settings_saved) {
                 if (!saveSettingsToggle) {
                     updateShowStats = true;
                     saveSettingsToggle = true;
