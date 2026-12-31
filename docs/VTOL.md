@@ -1140,6 +1140,19 @@ Use `FORCE_SWITCH` only when you have tested the airframe carefully. It is inten
 
 `nav_vtol_transition_retry_on_airspeed_timeout = ON` allows one retry after an airspeed timeout. If the retry also fails, the configured fail action is used.
 
+Before the retry accelerates, INAV checks the departure conditions again:
+
+- Below `nav_vtol_mission_transition_min_altitude_cm`, a mission uses the configured MC -> FW failure action. Zero disables this minimum.
+- RTH within three FW loiter radii of Home or SafeHome continues in MC, whatever failure action is configured.
+
+At any point in a navigation-owned MC -> FW transition, loss of heading or altitude, or expiry of the configured position timeout, triggers emergency landing.
+
+After a failed MC -> FW transition, holding the same WP or RTH switch does not restart the transition or cancel the selected `IDLE`, `POSH` or `EMERGENCY_LANDING` action. Release the switch and select the mode again to start a new request. While the switch stays on, selecting ALTHOLD or POSHOLD has no effect, except that rapidly toggling POSHOLD still triggers the manual emergency landing.
+
+In failsafe RTH, a failed MC -> FW transition does not use `IDLE` or `POSH`, because no pilot may be available. RTH continues in MC, or starts an emergency landing if `EMERGENCY_LANDING` is configured. With the `RTH` action, RTH also continues in MC. Whenever RTH continues in MC after a failed transition, it does not attempt FW again during that return.
+
+Selecting ALTHOLD after releasing WP or RTH cancels a navigation-owned transition that is still in progress. The configured failure action is not used.
+
 ## 4. Adding VTOL stabilisation
 
 A VTOL in MC mode is not always equivalent to a normal multicopter. Large wings can still create lift and drag while the aircraft is braking, yawing, descending, or correcting altitude. That can turn normal MC commands into unexpected climb, sink, roll, pitch, or yaw coupling.

@@ -1205,6 +1205,7 @@ static const navigationFSMStateDescriptor_t navFSM[NAV_STATE_COUNT] = {
             [NAV_FSM_EVENT_TIMEOUT]                        = NAV_STATE_MIXERAT_IN_PROGRESS,    // re-process the state
             [NAV_FSM_EVENT_SWITCH_TO_IDLE]                 = NAV_STATE_MIXERAT_ABORT,
 #ifdef USE_AUTO_TRANSITION
+            [NAV_FSM_EVENT_SWITCH_TO_ALTHOLD]              = NAV_STATE_ALTHOLD_INITIALIZE,
             [NAV_FSM_EVENT_SWITCH_TO_WAYPOINT]             = NAV_STATE_WAYPOINT_INITIALIZE,
             [NAV_FSM_EVENT_SWITCH_TO_POSHOLD_3D]           = NAV_STATE_POSHOLD_3D_INITIALIZE,
             [NAV_FSM_EVENT_SWITCH_TO_RTH]                  = NAV_STATE_RTH_INITIALIZE,
@@ -1476,10 +1477,10 @@ static navigationFSMStateFlags_t navGetStateFlags(navigationFSMState_t state)
         stateFlags |= NAV_CTL_YAW | NAV_REQUIRE_MAGHOLD;
     }
 
-    // During one-shot retry scan/alignment, command heading only. Avoid XY
-    // position chase while the VTOL is recovering from a failed transition.
+    // From the one-shot retry scan through its acceleration run, command heading
+    // only. Avoid XY position chase while recovering from a failed transition.
     if (mixerATState &&
-        navMixerATMissionTransition.retryStage != NAV_MIXERAT_RETRY_STAGE_IDLE &&
+        navMixerATMissionTransition.retryAttempted &&
         isTransitionRetryToFixedWingRequest(navMixerATMissionTransition.request)) {
         stateFlags |= NAV_CTL_YAW | NAV_REQUIRE_MAGHOLD;
     }
@@ -3097,6 +3098,9 @@ static navVtolMixerATMode_e navMixerATOwnerMode(void)
 static navVtolMixerATMode_e navMixerATModeForEvent(const navigationFSMEvent_t event)
 {
     switch (event) {
+    case NAV_FSM_EVENT_SWITCH_TO_ALTHOLD:
+        // A held ALTHOLD switch is normal during a pilot-owned transition.
+        return navMixerATStateActive() ? NAV_VTOL_MIXERAT_MODE_ALTHOLD : NAV_VTOL_MIXERAT_MODE_NONE;
     case NAV_FSM_EVENT_SWITCH_TO_WAYPOINT:
         return NAV_VTOL_MIXERAT_MODE_WAYPOINT;
     case NAV_FSM_EVENT_SWITCH_TO_RTH:
@@ -3426,6 +3430,16 @@ static void updateMissionTransitionGuidance(void)
         navMixerATMissionTransition.request == MIXERAT_REQUEST_MISSION_TO_FW &&
         STATE(MULTIROTOR)) {
         setDesiredPosition(&navMixerATMissionTransition.transitionHoldPos,
+            navMixerATMissionTransition.heading,
+            NAV_POS_UPDATE_Z | NAV_POS_UPDATE_HEADING);
+        return;
+    }
+
+    if (navMixerATMissionTransition.retryAttempted &&
+        navMixerATMissionTransition.request == MIXERAT_REQUEST_RTH &&
+        STATE(MULTIROTOR)) {
+        // Accelerate along the heading selected by the scan.
+        setDesiredPosition(&navGetCurrentActualPositionAndVelocity()->pos,
             navMixerATMissionTransition.heading,
             NAV_POS_UPDATE_Z | NAV_POS_UPDATE_HEADING);
         return;

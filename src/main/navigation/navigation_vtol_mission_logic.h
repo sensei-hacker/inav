@@ -49,6 +49,7 @@ typedef enum {
     NAV_VTOL_MIXERAT_MODE_LAND,
     NAV_VTOL_MIXERAT_MODE_POSHOLD,
     NAV_VTOL_MIXERAT_MODE_EMERGENCY_LANDING,
+    NAV_VTOL_MIXERAT_MODE_ALTHOLD,
 } navVtolMixerATMode_e;
 
 // Procedure ownership outlives mixer activity during initialization and retry.
