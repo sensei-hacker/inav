@@ -29,6 +29,7 @@ _estack = __StackTop;
 /* Config storage */
 __config_start = ORIGIN(FLASH_CONFIG);
 __config_end = ORIGIN(FLASH_CONFIG) + LENGTH(FLASH_CONFIG);
+__rp2350_config_size = LENGTH(FLASH_CONFIG);
 
 SECTIONS
 {
