@@ -205,11 +205,10 @@ not try to use them.
 * The **Pico SDK 2.1.0 + TinyUSB 0.17.0** are **vendored in-tree** at
   `lib/main/pico-sdk` (no git submodule step needed — the tree ships with the
   trimmed sources the build compiles)
-* **python3** or **picotool** (https://github.com/raspberrypi/picotool) on
-  your `PATH`. The build converts the image to the `.uf2` you drag onto the
-  board with `picotool uf2 convert … --family rp2350-arm-s`, or with the
-  in-tree `src/utils/elf2uf2.py` when picotool is missing. The build fails if
-  neither is available.
+* **Ruby**, as for every INAV firmware build. It also converts the image to the
+  `.uf2` you drag onto the board, with the in-tree `src/utils/elf2uf2.rb`. If
+  **picotool** (https://github.com/raspberrypi/picotool) is on your `PATH`, the
+  build uses `picotool uf2 convert … --family rp2350-arm-s` instead.
 
 ### Configure and build
 

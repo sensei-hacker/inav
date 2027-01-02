@@ -393,10 +393,10 @@ function(target_rp2350 name)
     # by hand or by the configurator. No .hex is produced, so CI and releases
     # carry just the .uf2 for these targets. cmake/rp2350_uf2.cmake tries
     # picotool first (handles the RP2350 IMAGE_DEF block), falls back to
-    # python3 + the in-tree elf2uf2.py (byte-identical output for this image)
+    # the in-tree elf2uf2.rb (byte-identical output for this image)
     # and fails the build if neither works.
     find_program(PICOTOOL_EXECUTABLE picotool)
-    find_program(PYTHON3_EXECUTABLE python3)
+    find_program(RUBY_EXECUTABLE ruby)
     set(uf2_filename ${CMAKE_BINARY_DIR}/${binary_name}.uf2)
     add_custom_command(TARGET ${name} POST_BUILD
         COMMAND ${CMAKE_COMMAND}
@@ -404,7 +404,7 @@ function(target_rp2350 name)
             -DBIN=${bin_filename}
             -DOUT=${uf2_filename}
             -DPICOTOOL=${PICOTOOL_EXECUTABLE}
-            -DPYTHON3=${PYTHON3_EXECUTABLE}
+            -DRUBY=${RUBY_EXECUTABLE}
             -P ${MAIN_DIR}/cmake/rp2350_uf2.cmake
         BYPRODUCTS ${uf2_filename}
         COMMENT "Generating ${binary_name}.uf2"
